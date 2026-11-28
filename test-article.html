@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>post_041 — some thoughts on tokens</title>
+<style>
+  /* DELIBERATELY BAD accessibility: tiny gray-on-gray text, no landmarks,
+     divs instead of headings, no alt text, no labels. Iris fixes this live. */
+  body { font: 12px/1.3 Arial, sans-serif; color: #888; background: #fff; margin: 0; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 8px; }
+  .t { font-size: 22px; color: #999; margin: 6px 0; }
+  .s { font-size: 15px; font-weight: bold; color: #999; margin: 14px 0 2px; }
+  .b { font-size: 12px; color: #888; margin: 2px 0 6px; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="t">Tokenization is weird and it matters more than you think</div>
+  <div class="b">posted sometime · 14 min read · no headings, sorry</div>
+  <img src="https://placehold.co/900x220?text=Figure+1:+pipes+and+tokens" />
+  <div class="s">The thing nobody tells you about preprocessing</div>
+  <div class="b">Notwithstanding the ostensibly straightforward characterization of tokenization as a mere preprocessing convenience, the discretization of continuous linguistic phenomena into discrete subword units constitutes a consequential inductive bias that ramifies through optimization dynamics, sample efficiency, and the ultimate generalization characteristics of autoregressive language models trained under finite compute budgets.</div>
+  <div class="b">Consequently, practitioners who treat the tokenizer as an interchangeable commodity component, substitutable without attendant ramifications for downstream performance, frequently encounter inexplicable degradations in convergence behavior, particularly when the distributional properties of the pretraining corpus diverge substantially from the token distribution presupposed by the byte-pair encoding vocabulary acquired on heterogeneous web-scale data, because the resultant fertility — the mean number of tokens per unit of semantic content — inflates sequence lengths, attenuates effective context, and dissipates representational capacity across fragmentary subword units devoid of independent meaning.</div>
+  <div class="s">Fertility, or why your context window is lying to you</div>
+  <div class="b">To be more concrete, consider the juxtaposition of morphologically transparent orthographies, wherein the correspondence between graphemic segmentation and morphemic structure facilitates parsimonious tokenization, with polysynthetic or highly agglutinative languages, wherein the combinatorial productivity of affixal morphology engenders lexical forms of considerable length whose decomposition into high-frequency subword fragments obscures precisely those compositional regularities most indispensable for systematic generalization, thereby imposing a disproportionate computational tax on speakers of such languages, a phenomenon that is simultaneously a technical artifact and an allocative inequity.</div>
+  <div class="b">What this means in practice is simultaneously mundane and profound: if your tokenizer splits code identifiers, mathematical notation, or domain-specific terminology into shards — "Sel", "fAtt", "ention" — the model must first expend capacity reconstituting the very entities it is supposed to reason about, a reconstructive burden that manifests as brittleness on rare words, hallucinations around numbers, and the familiar spectacle of a gigantic model fumbling arithmetic that a calculator performs effortlessly, because the decimal string "9.11" and the version string "9.11" never shared a representational fate to begin with.</div>
+  <div class="s">What I actually do about it</div>
+  <div class="b">My own workflow, for whatever it is worth, begins with the unglamorous discipline of inspecting detokenized outputs and measuring fertility on a representative sample of the target distribution before any training run commences, followed by the deliberate curation of evaluation suites that explicitly probe tokenization-sensitive phenomena — verbatim repetition, character counting, code editing, multilingual transfer — because aggregate benchmarks, dominated as they are by high-frequency patterns congenial to the incumbent tokenizer, systematically understate the pathology, and finally, where the budget permits, the training of a domain-appropriate tokenizer whose vocabulary reflects the actual workload, since no amount of scale entirely compensates for slicing the world at the wrong joints.</div>
+  <div class="b">None of this is to suggest that contemporary subword algorithms represent anything other than an extraordinarily effective engineering compromise, balancing as they do compression efficiency against vocabulary tractability under stringent latency constraints; rather, the contention is simply that the compromise is load-bearing, that its costs are unevenly distributed, and that treating tokenization as somebody else's problem is a reliable recipe for spending a fortune to teach a model to read through frosted glass.</div>
+</div>
+</body>
+</html>

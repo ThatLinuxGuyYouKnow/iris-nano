@@ -1,0 +1,23 @@
+# Local personal learning context - kept out of commits by default
+/devpost/learner-profile.md
+
+# Local credentials - never commit real secrets
+.env
+.env.*
+
+# Allowlist example env (safe placeholder, committed)
+!/.env.example
+
+# Dependencies & build
+node_modules/
+package-lock.json
+
+# Extension bundle is committed (judges load the folder directly).
+# Uncomment to keep it build-only:
+# popup.bundle.js
+
+# Local Firebase keys / debug tokens — never commit real secrets.
+# NOTE: src/firebase-config.js is a tracked PLACEHOLDER. Paste real keys
+# locally for testing, but never push them to a public repo (keep the
+# placeholder committed; judges accept App Check debug tokens).
+*.debug-token

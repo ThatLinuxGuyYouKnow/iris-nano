@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iris — Reading Fix</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="logo" aria-hidden="true">◉</div>
+    <div>
+      <h1>Iris</h1>
+      <p class="sub">One-click reading fix</p>
+    </div>
+    <span id="inferenceBadge" class="badge fallback">READY</span>
+  </header>
+
+  <fieldset class="profiles">
+    <legend>Reading profile</legend>
+    <label class="card"><input type="radio" name="profile" value="dyslexia" checked />
+      <span><strong>Dyslexia</strong><em>calm spacing, big type</em></span></label>
+    <label class="card"><input type="radio" name="profile" value="adhd" />
+      <span><strong>ADHD</strong><em>summary first, key points pop</em></span></label>
+    <label class="card"><input type="radio" name="profile" value="screen-reader" />
+      <span><strong>Screen reader</strong><em>fix tags + labels</em></span></label>
+  </fieldset>
+
+  <div class="opts">
+    <label><input type="checkbox" id="opt-enlarge" checked /> Enlarge + space text</label>
+    <label><input type="checkbox" id="opt-highlight" checked /> Highlight key phrases</label>
+    <label><input type="checkbox" id="opt-simplify" checked /> Simplify hard sentences</label>
+  </div>
+
+  <button id="fixBtn" class="primary">✨ Fix this page</button>
+  <button id="restoreBtn" class="ghost">Restore original</button>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div id="summaryWrap" class="summary" hidden>
+    <h2>Plain-language summary</h2>
+    <p id="summaryPreview"></p>
+  </div>
+
+  <p id="firebaseState" class="fb" data-ok="0"></p>
+  <p class="hint">Tip: open <em>test-article.html</em>, click“Fix this page”, watch the before → after in under a minute.</p>
+</main>
+<script src="popup.bundle.js"></script>
+</body>
+</html>

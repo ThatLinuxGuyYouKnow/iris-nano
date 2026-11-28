@@ -1,0 +1,87 @@
+/* Iris reading layer — calm, high-legibility overrides.
+ * Everything is scoped under .iris-on or [data-iris-ui] so the original
+ * page is untouched until the user clicks "Fix this page". */
+
+.iris-skip {
+  position: absolute; left: -9999px; top: 0; z-index: 2147483647;
+  background: #4f46e5; color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0;
+  font: 600 14px system-ui, sans-serif;
+}
+.iris-skip:focus { left: 0; }
+
+#iris-main.iris-on {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 48px) 80px;
+  background: #faf7ef; /* warm paper, dyslexia-friendly */
+  color: #1a1a1a;
+  border-radius: 12px;
+}
+
+.iris-enlarge [data-iris-id],
+.iris-enlarge .iris-simple,
+#iris-summary p {
+  font-size: 1.18rem !important;
+  line-height: 1.8 !important;
+}
+
+.iris-dyslexia [data-iris-id],
+.iris-dyslexia .iris-simple {
+  font-family: "Atkinson Hyperlegible", "OpenDyslexic", Verdana, system-ui, sans-serif !important;
+  letter-spacing: 0.06em;
+  word-spacing: 0.12em;
+  font-style: normal !important;
+}
+.iris-dyslexia em, .iris-dyslexia i { font-style: normal !important; }
+
+.iris-adhd [data-iris-id] { margin-bottom: 1.6em !important; }
+.iris-adhd .iris-mark { background: #fde047; padding: 0 3px; border-radius: 3px; }
+
+.iris-original-collapsed { opacity: 0.55; }
+
+.iris-mark {
+  background: #fef08a;
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.iris-heading {
+  font-size: 1.5rem !important;
+  line-height: 1.3 !important;
+  margin: 1.6em 0 0.6em !important;
+  color: #1e1b4b !important;
+}
+
+#iris-summary {
+  background: #eef2ff;
+  border: 2px solid #4f46e5;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+}
+#iris-summary h2 { font-size: 0.85rem !important; text-transform: uppercase;
+  letter-spacing: 0.06em; color: #4338ca !important; margin: 0 0 6px !important; }
+#iris-summary p { margin: 0 !important; }
+
+.iris-rewrite {
+  border-left: 4px solid #4f46e5;
+  background: #fff;
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  margin: 10px 0 22px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+}
+.iris-toggle {
+  border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3;
+  font-size: 12px; font-weight: 700; border-radius: 999px;
+  padding: 4px 10px; cursor: pointer; margin-bottom: 6px;
+}
+.iris-toggle:focus-visible, .iris-skip:focus-visible {
+  outline: 3px solid #4f46e5; outline-offset: 2px;
+}
+.iris-simple { margin: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
