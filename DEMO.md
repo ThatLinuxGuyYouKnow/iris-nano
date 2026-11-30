@@ -6,10 +6,11 @@
 - Say: *"This is a dense post with zero accessibility. Reader mode strips it, and my screen reader gets soup. I'm building for readers with dyslexia and ADHD — like me, I bounce off word salads."*
 
 ## 0:15–0:35 — The fix (the "oh, that's cool" beat)
-- Click the Iris icon. Show the 3 profiles; pick **Dyslexia**.
+- Click the Iris icon. Show the 4 profiles; tick **Dyslexia + ADHD + Focus** — comorbidity is the point, and Focus visibly strips the page chrome.
 - Click **✨ Fix this page**. Count the transformation live:
   warm background, big spaced type, TL;DR box, yellow key-phrase highlights, plain-version toggles.
 - Say: *"Same page, same meaning — now I can actually read it. Under a minute."*
+- Click **🔊 Read summary aloud** — cloud TTS voices the TL;DR (Nano can't do audio, so this one is cloud-only by design).
 
 ## 0:35–1:00 — Hybrid AI, made visible
 - Point at the badge: **ON-DEVICE · Gemini Nano** (or CLOUD if Nano isn't downloaded).
@@ -19,7 +20,7 @@
 ## 1:00–1:20 — Screen-reader side
 - Show DevTools: `<main id="iris-main">`, `<h2>`s where divs were, skip link, alt text.
 - Run the screen reader again — it now walks headings cleanly.
-- Say: *"The same fix hydrates the DOM, so assistive tech narrates it. No separate TTS to build or trust."*
+- Say: *"The same fix hydrates the DOM, so assistive tech narrates it — and the Read-aloud button voices the summary directly for anyone who wants audio now."*
 
 ## 1:20–1:30 — Close
 - Click **Restore original** → page snaps back.

@@ -12,12 +12,15 @@
 node_modules/
 package-lock.json
 
-# Extension bundle is committed (judges load the folder directly).
-# Uncomment to keep it build-only:
-# popup.bundle.js
-
 # Local Firebase keys / debug tokens — never commit real secrets.
-# NOTE: src/firebase-config.js is a tracked PLACEHOLDER. Paste real keys
-# locally for testing, but never push them to a public repo (keep the
-# placeholder committed; judges accept App Check debug tokens).
+# Real keys/token live in these local files (untracked, see git rm --cached):
+/src/firebase-config.js
+/popup.bundle.js
+/src/appcheck-debug-token.local.js
 *.debug-token
+my-token
+/my-token.*
+
+# HyperFrames tool state — regenerable render/check snapshots and cache.
+/video/hyperframes/.hyperframes/
+/video/hyperframes/cache/

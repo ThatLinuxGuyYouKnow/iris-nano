@@ -163,11 +163,69 @@
 
   function applyReadingStyles(prefs) {
     const root = document.getElementById("iris-main") || document.body;
+    // Multi-profile: each ticked profile adds its style layer, so
+    // dyslexia + ADHD composes instead of forcing a single choice.
+    const profiles = new Set(
+      Array.isArray(prefs.profiles)
+        ? prefs.profiles
+        : prefs.profile
+          ? [prefs.profile] // legacy single-select popup
+          : []
+    );
     root.classList.add("iris-on");
-    root.classList.toggle("iris-dyslexia", prefs.profile !== "screen-reader");
-    root.classList.toggle("iris-adhd", prefs.profile === "adhd");
+    root.classList.toggle("iris-dyslexia", profiles.has("dyslexia"));
+    root.classList.toggle("iris-adhd", profiles.has("adhd"));
+    root.classList.toggle("iris-focus", profiles.has("focus"));
     root.classList.toggle("iris-enlarge", !!prefs.enlarge);
     document.documentElement.classList.add("iris-active");
+    document.documentElement.classList.toggle("iris-focus-page", profiles.has("focus"));
+    return profiles;
+  }
+
+  /** Focus mode: hide page chrome/ads/overlays outside the article. */
+  function stripDistractions() {
+    const main = document.getElementById("iris-main");
+    const keep = (el) =>
+      !main ||
+      (el !== main &&
+        !main.contains(el) &&
+        !el.contains(main) &&
+        !el.closest("[data-iris-ui]"));
+    const selectors =
+      'nav, header, footer, aside, iframe, [role="navigation"], [role="banner"], ' +
+      '[role="contentinfo"], [role="complementary"], [class*="advert" i], ' +
+      '[class*="sidebar" i], [class*="popup" i], [class*="modal" i], ' +
+      '[class*="newsletter" i], [class*="cookie" i], [class*="promo" i]';
+    document.querySelectorAll(selectors).forEach((el) => {
+      if (keep(el)) el.classList.add("iris-focus-hidden");
+    });
+    // Fixed/sticky bars and overlays are the worst focus killers.
+    document.querySelectorAll("body *").forEach((el) => {
+      if (!keep(el)) return;
+      try {
+        const pos = getComputedStyle(el).position;
+        if (pos === "fixed" || pos === "sticky")
+          el.classList.add("iris-focus-hidden");
+      } catch {}
+    });
+  }
+
+  /** Focus mode: spotlight the blocks that matter (rewritten/highlighted/first). */
+  function spotlight(blocks, rewrites) {
+    const byId = new Map(
+      blocks.map((el) => [Number(el.getAttribute(IRIS_ATTR)), el])
+    );
+    const picked = [];
+    const add = (el) => {
+      if (el && el.tagName !== "H2" && !picked.includes(el)) picked.push(el);
+    };
+    (rewrites || []).forEach((r) => add(byId.get(r.id)));
+    blocks.forEach((el) => {
+      if (el.querySelector("mark")) add(el);
+    });
+    add(blocks.find((el) => el.tagName !== "H2"));
+    picked.slice(0, 6).forEach((el) => el.classList.add("iris-important"));
+    return Math.min(picked.length, 6);
   }
 
   function escapeReg(s) {
@@ -251,13 +309,17 @@
         snapshot();
         ensureLandmarks();
         hydrateHeadings(msg.result?.headings);
-        applyReadingStyles(msg.prefs || {});
+        const profiles = applyReadingStyles(msg.prefs || {});
+        if (profiles.has("focus")) stripDistractions();
         const blocks = [...document.querySelectorAll(`[${IRIS_ATTR}]`)];
         if (msg.prefs?.highlight !== false) highlight(blocks, msg.result?.keyPhrases);
         if (msg.prefs?.simplify !== false) simplify(blocks, msg.result?.rewrites);
+        const important = profiles.has("focus")
+          ? spotlight(blocks, msg.result?.rewrites)
+          : 0;
         summaryBanner(msg.result?.summary, msg.inferenceSource);
         applied = true;
-        sendResponse?.({ ok: true, blocks: blocks.length });
+        sendResponse?.({ ok: true, blocks: blocks.length, important });
       } else if (msg?.type === "IRIS_RESTORE") {
         const ok = restore();
         sendResponse?.({ ok });

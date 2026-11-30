@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="304" viewBox="0 0 260 180" role="img" aria-label="Iris logo">
+  <g stroke="#4F46E5" stroke-linecap="butt" fill="none">
+    <line x1="56" y1="90" x2="157" y2="45" stroke-width="8"/>
+    <line x1="56" y1="90" x2="195" y2="61" stroke-width="11"/>
+    <line x1="56" y1="90" x2="232" y2="90" stroke-width="15"/>
+    <line x1="56" y1="90" x2="195" y2="119" stroke-width="11"/>
+    <line x1="56" y1="90" x2="157" y2="135" stroke-width="8"/>
+  </g>
+  <rect x="49" y="83" width="14" height="14" fill="#4F46E5"/>
+</svg>

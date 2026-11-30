@@ -2,11 +2,35 @@
 // Bundled with esbuild into popup.bundle.js (MV3 forbids remote scripts, so
 // firebase/* is bundled locally — no CDN).
 
-import {
-  getIrisModel,
-  isFirebaseConfigured,
-  IRIS_RESULT_SCHEMA,
-} from "./firebase-init.js";
+import { getIrisModel, isFirebaseConfigured } from "./firebase-init.js";
+import { speakText, stopSpeaking } from "./tts.js";
+
+// Every profile the reader ticks adds its clause to the prompt and its
+// style layer on the page — dyslexia + ADHD (or any combo) composes.
+const PROFILE_CLAUSES = {
+  dyslexia:
+    "dyslexia-friendly wording: short common words, grade 6 level, generous plain-language rewrites",
+  adhd: "ADHD-friendly structure: TL;DR summary first, punchy key phrases that pop, one highlight per block",
+  "screen-reader":
+    "screen-reader navigation: clear accessible headings and descriptive labels in logical order",
+  focus:
+    "focus mode: rank only the most important ideas, keep key phrases tight and scannable, short headings so the reader can lock onto one block at a time",
+};
+const PROFILE_NAMES = {
+  dyslexia: "dyslexia",
+  adhd: "ADHD",
+  "screen-reader": "screen-reader users",
+  focus: "focus (distraction-free reading)",
+};
+const validProfiles = (list) =>
+  [...new Set(list)].filter((p) => PROFILE_CLAUSES[p]);
+
+// Exported for automated testing (Node harness imports this module with
+// chrome/document shims). Harmless in the esbuild IIFE bundle.
+export { buildPrompt, getPrefs, validProfiles, PROFILE_CLAUSES };
+
+let lastSummary = "";
+let readingAudio = null;
 
 const $ = (id) => document.getElementById(id);
 const statusEl = () => $("status");
@@ -32,12 +56,23 @@ function setBadge(source) {
 
 async function getPrefs() {
   const d = await chrome.storage.local.get({
-    profile: "dyslexia",
+    profiles: null,
+    profile: null, // legacy single-select — migrated once, then removed
     enlarge: true,
     highlight: true,
     simplify: true,
   });
-  return d;
+  let profiles = Array.isArray(d.profiles) ? validProfiles(d.profiles) : [];
+  if (!profiles.length && typeof d.profile === "string")
+    profiles = validProfiles([d.profile]);
+  if (!profiles.length) profiles = ["dyslexia"];
+  if (d.profile) chrome.storage.local.remove("profile").catch?.(() => {});
+  return {
+    profiles,
+    enlarge: d.enlarge !== false,
+    highlight: d.highlight !== false,
+    simplify: d.simplify !== false,
+  };
 }
 
 async function savePrefs(p) {
@@ -45,11 +80,13 @@ async function savePrefs(p) {
 }
 
 function readUI() {
-  const profile =
-    document.querySelector('input[name="profile"]:checked')?.value ||
-    "dyslexia";
+  const profiles = validProfiles(
+    [...document.querySelectorAll('input[name="profile"]:checked')].map(
+      (el) => el.value
+    )
+  );
   return {
-    profile,
+    profiles: profiles.length ? profiles : ["dyslexia"],
     enlarge: $("opt-enlarge").checked,
     highlight: $("opt-highlight").checked,
     simplify: $("opt-simplify").checked,
@@ -57,8 +94,13 @@ function readUI() {
 }
 
 function paintUI(p) {
+  const profiles = Array.isArray(p.profiles)
+    ? p.profiles
+    : typeof p.profile === "string"
+      ? [p.profile]
+      : ["dyslexia"];
   document.querySelectorAll('input[name="profile"]').forEach((r) => {
-    r.checked = r.value === p.profile;
+    r.checked = profiles.includes(r.value);
   });
   $("opt-enlarge").checked = !!p.enlarge;
   $("opt-highlight").checked = !!p.highlight;
@@ -96,9 +138,11 @@ function buildPrompt(article, prefs) {
     .slice(0, 14)
     .map((c) => `[${c.id}] ${c.text.slice(0, 700)}`)
     .join("\n\n");
+  const who = prefs.profiles.map((p) => PROFILE_NAMES[p]).join(" + ");
+  const how = prefs.profiles.map((p) => PROFILE_CLAUSES[p]).join("; ");
   return (
-    `You are Iris, an accessibility engine that rewrites dense web text for ` +
-    `readers with dyslexia and ADHD, and for screen-reader users. Profile: ${prefs.profile}. ` +
+    `You are Iris, an accessibility engine that rewrites dense web text. ` +
+    `Readers: ${who}. Adapt everything for — ${how}. ` +
     `Return JSON ONLY matching the provided schema. Rules: ` +
     `summary = 2 plain sentences, grade 6 level. ` +
     `keyPhrases = up to 8 exact substrings from the text (3-6 words each). ` +
@@ -218,15 +262,10 @@ async function onFix() {
           `Rewriting ${Math.min(article.chunks.length, 14)} sections… (on-device first, cloud fallback)`,
           "busy"
         );
-        // Attach structured-output schema when the SDK supports it; older
-        // builds ignore unknown fields safely inside generationConfig.
-        try {
-          model.generationConfig = {
-            ...(model.generationConfig || {}),
-            responseMimeType: "application/json",
-            responseSchema: IRIS_RESULT_SCHEMA,
-          };
-        } catch {}
+        // Structured output (responseMimeType + responseSchema) is baked
+        // into the model at creation inside inCloudParams (firebase-init.js).
+        // Top-level overrides are ignored by the SDK in hybrid mode, so
+        // nothing to attach here — prompt already demands JSON-only.
         const prompt = buildPrompt(article, prefs);
         const aiResult = await model.generateContent(prompt);
         const responseText =
@@ -266,6 +305,11 @@ async function onFix() {
     });
     $("summaryPreview").textContent = result.summary || "";
     $("summaryWrap").hidden = !result.summary;
+    // TTS is cloud-only, so the button appears only when Firebase is set up.
+    lastSummary = result.summary || "";
+    readingAudio = null;
+    $("readBtn").textContent = "🔊 Read summary aloud";
+    $("readBtn").hidden = !(lastSummary && isFirebaseConfigured());
   } catch (e) {
     console.warn("[iris] fix failed:", e);
     setStatus(e?.message || "Something went wrong.", "error");
@@ -276,13 +320,58 @@ async function onFix() {
 
 async function onRestore() {
   try {
+    stopSpeaking();
+    readingAudio = null;
+    lastSummary = "";
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id) await sendToContent(tab.id, { type: "IRIS_RESTORE" });
     setStatus("Original page restored.", "");
     setBadge("READY");
     $("summaryWrap").hidden = true;
+    $("readBtn").hidden = true;
+    $("readBtn").textContent = "🔊 Read summary aloud";
   } catch (e) {
     setStatus("Could not reach the page.", "error");
+  }
+}
+
+async function onReadAloud() {
+  const btn = $("readBtn");
+  if (readingAudio) {
+    stopSpeaking();
+    readingAudio = null;
+    btn.textContent = "🔊 Read summary aloud";
+    setStatus("Stopped.", "");
+    return;
+  }
+  if (!lastSummary) {
+    setStatus("Fix the page first — then I can read the summary.", "error");
+    return;
+  }
+  btn.disabled = true;
+  setStatus("Voicing summary… (cloud TTS)", "busy");
+  try {
+    const { app } = await getIrisModel();
+    readingAudio = await speakText(app, lastSummary, {
+      onEnded: (err) => {
+        readingAudio = null;
+        btn.textContent = "🔊 Read summary aloud";
+        if (err) setStatus("Could not play the audio.", "error");
+        else setStatus("Finished reading.", "ok");
+      },
+    });
+    btn.textContent = "⏹ Stop reading";
+    setStatus("Reading the summary aloud…", "ok");
+  } catch (e) {
+    console.warn("[iris] TTS failed:", e);
+    setStatus(
+      e?.code === "FIREBASE_NOT_CONFIGURED"
+        ? "Read-aloud needs Firebase keys (cloud TTS)."
+        : `Could not voice the summary: ${e?.message || e}`,
+      "error"
+    );
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -290,10 +379,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const prefs = await getPrefs();
   paintUI(prefs);
   setBadge("READY");
-  setStatus("Pick a profile, then fix the page.", "");
+  setStatus("Pick profiles, then fix the page.", "");
   document
     .querySelectorAll('input[name="profile"], #opt-enlarge, #opt-highlight, #opt-simplify')
     .forEach((el) => el.addEventListener("change", () => savePrefs(readUI())));
   $("fixBtn").addEventListener("click", onFix);
   $("restoreBtn").addEventListener("click", onRestore);
+  $("readBtn").addEventListener("click", onReadAloud);
 });

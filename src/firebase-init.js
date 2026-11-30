@@ -67,17 +67,28 @@ export async function getIrisModel(onProgress) {
       (location.hostname === "localhost" ||
         location.protocol === "chrome-extension:")
     ) {
-      self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN =
+        FIREBASE_CONFIG.appCheckDebugToken || true;
     }
-    // ReCaptchaEnterpriseProvider needs a site key; when none is provided
-    // (local PoC) fall back to a CustomProvider that surfaces a clear error
-    // rather than crashing init.
+    // ReCaptchaEnterpriseProvider needs a site key. For local/dev builds
+    // with a debug token registered in the console (Security > App Check >
+    // Manage debug tokens), activate App Check with a placeholder provider:
+    // initializeAppCheck MUST run for the debug exchange to attach tokens.
+    // (Without this, cloud calls fail 401 even with a valid debug token.)
     if (FIREBASE_CONFIG.appCheckSiteKey) {
       initializeAppCheck(app, {
         provider: new ReCaptchaEnterpriseProvider(
           FIREBASE_CONFIG.appCheckSiteKey
         ),
         isTokenAutoRefreshEnabled: true,
+      });
+    } else if (FIREBASE_CONFIG.appCheckDebugToken) {
+      initializeAppCheck(app, {
+        provider: new CustomProvider({
+          getToken: () =>
+            Promise.reject(new Error("App Check debug mode: provider unused")),
+        }),
+        isTokenAutoRefreshEnabled: false,
       });
     }
   } catch (e) {
@@ -87,15 +98,23 @@ export async function getIrisModel(onProgress) {
 
   const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-  // Default cloud fallback is gemini-2.5-flash-lite class; override to a
+  // Default cloud fallback is the gemini flash-lite class; override to a
   // current low-latency model. Remote Config could drive this later.
+  // NOTE: gemini-2.5-flash-lite was retired for new projects (404) —
+  // verified working 2026-11-30 with gemini-3.5-flash-lite.
+  // NOTE: in hybrid mode top-level generationConfig is IGNORED by the SDK —
+  // cloud config must live inside inCloudParams (else structured output
+  // silently stops working).
   const model = getGenerativeModel(ai, {
     mode: InferenceMode.PREFER_ON_DEVICE,
-    inCloudParams: { model: "gemini-2.5-flash-lite" },
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.4,
-      maxOutputTokens: 2048,
+    inCloudParams: {
+      model: "gemini-3.5-flash-lite",
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: IRIS_RESULT_SCHEMA,
+        temperature: 0.4,
+        maxOutputTokens: 2048,
+      },
     },
   });
 
@@ -125,7 +144,8 @@ export function describeBackend() {
     sdk: "firebase/ai",
     inferenceMode: "PREFER_ON_DEVICE",
     onDevice: "Gemini Nano via Chrome Prompt API (Chrome Desktop 139+)",
-    cloudFallback: "gemini-2.5-flash-lite via Gemini Developer API",
+    cloudFallback: "gemini-3.5-flash-lite via Gemini Developer API",
+    tts: "gemini-2.5-flash-preview-tts, cloud-only (Nano cannot synthesize audio)",
     appCheck: "enforced (debug provider for local builds)",
   };
 }

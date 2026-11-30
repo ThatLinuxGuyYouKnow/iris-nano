@@ -1,0 +1,29 @@
+<template>
+<style>
+#root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; background: #FAF7EF; }
+.card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.num { font-family: "Space Mono", monospace; font-size: 40px; letter-spacing: 8px; color: #4F46E5; }
+.name { font-family: Outfit, sans-serif; font-weight: 700; font-size: 120px; color: #1E1B4B; margin: 10px 0; }
+.promise { font-size: 44px; color: #3F3D5C; }
+.slate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; }
+.box { width: 1500px; min-height: 640px; border: 6px dashed #4F46E5; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; }
+.tag { font-family: "Space Mono", monospace; font-size: 34px; letter-spacing: 5px; color: #4F46E5; text-transform: uppercase; }
+.inst { font-family: Outfit, sans-serif; font-weight: 700; font-size: 64px; color: #1E1B4B; margin-top: 18px; line-height: 1.2; }
+.note { font-size: 36px; color: #6B6A8A; margin-top: 16px; }
+</style>
+<div id="root" data-composition-id="f4-plain" data-width="1920" data-height="1080">
+  <div id="f4-card" class="clip card" data-start="0.4" data-duration="2.4">
+    <div class="inner" id="f4-card-in"><div class="num">04 · PLAIN LANGUAGE</div><div class="name">Simple, with the original</div><div class="promise">Toggle anytime · TL;DR on top</div></div>
+  </div>
+  <div id="f4-slate" class="clip slate" data-start="2.8" data-duration="19.2">
+    <div class="box"><div class="tag">▶ your footage goes here</div><div class="inst">Toggle original ↔ plain · show the TL;DR box</div><div class="note">VO-04 plays over it · ~10 s · prove nothing is destroyed</div></div>
+  </div>
+  <audio id="f4-vo" class="clip" data-start="1" data-duration="20" data-volume="1" src="assets/vo/vo-04-plain.wav"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#f4-card-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.4);
+window.__timelines = window.__timelines || {};
+window.__timelines["f4-plain"] = tl;
+</script>
+</template>

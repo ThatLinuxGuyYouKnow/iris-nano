@@ -15,4 +15,7 @@ export const FIREBASE_CONFIG = {
   // Optional: reCAPTCHA Enterprise site key for App Check in production.
   // Leave empty for local development (debug provider flow).
   appCheckSiteKey: "",
+  // Optional: App Check debug token registered in the Firebase console
+  // (Security > App Check > Apps > Manage debug tokens). Local only.
+  appCheckDebugToken: "",
 };

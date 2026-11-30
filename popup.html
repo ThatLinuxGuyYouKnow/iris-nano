@@ -18,13 +18,15 @@
   </header>
 
   <fieldset class="profiles">
-    <legend>Reading profile</legend>
-    <label class="card"><input type="radio" name="profile" value="dyslexia" checked />
+    <legend>Reading profiles <small>(pick all that apply)</small></legend>
+    <label class="card"><input type="checkbox" name="profile" value="dyslexia" checked />
       <span><strong>Dyslexia</strong><em>calm spacing, big type</em></span></label>
-    <label class="card"><input type="radio" name="profile" value="adhd" />
+    <label class="card"><input type="checkbox" name="profile" value="adhd" />
       <span><strong>ADHD</strong><em>summary first, key points pop</em></span></label>
-    <label class="card"><input type="radio" name="profile" value="screen-reader" />
+    <label class="card"><input type="checkbox" name="profile" value="screen-reader" />
       <span><strong>Screen reader</strong><em>fix tags + labels</em></span></label>
+    <label class="card"><input type="checkbox" name="profile" value="focus" />
+      <span><strong>Focus</strong><em>strip distractions, spotlight key blocks</em></span></label>
   </fieldset>
 
   <div class="opts">
@@ -42,6 +44,7 @@
     <h2>Plain-language summary</h2>
     <p id="summaryPreview"></p>
   </div>
+  <button id="readBtn" class="ghost" hidden>🔊 Read summary aloud</button>
 
   <p id="firebaseState" class="fb" data-ok="0"></p>
   <p class="hint">Tip: open <em>test-article.html</em>, click“Fix this page”, watch the before → after in under a minute.</p>

@@ -1,0 +1,50 @@
+<template>
+<style>
+#root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; background: #FAF7EF; }
+.slide { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.kicker { font-family: "Space Mono", monospace; font-size: 34px; letter-spacing: 6px; text-transform: uppercase; color: #4F46E5; }
+.title { font-family: Outfit, sans-serif; font-weight: 700; font-size: 130px; line-height: 1.05; color: #1E1B4B; margin: 18px 0 8px; max-width: 1500px; }
+.sub { font-size: 44px; color: #3F3D5C; max-width: 1400px; }
+.hl { background: #FDE047; padding: 0 22px; border-radius: 14px; }
+.endcard { background: #14121F; }
+.endcard .title { color: #FFFFFF; font-size: 96px; }
+.endcard .sub { color: #C9C8E8; font-size: 40px; }
+.repo { font-family: "Space Mono", monospace; font-size: 44px; color: #FFFFFF; background: #4F46E5; border-radius: 16px; padding: 16px 44px; margin-top: 34px; }
+.cta { font-family: "Space Mono", monospace; font-size: 32px; color: #A5A3FF; margin-top: 20px; }
+.stack { font-size: 30px; color: #8A89A8; margin-top: 18px; }
+</style>
+<div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+  <div id="outro-o1" class="clip slide" data-start="0.3" data-duration="7.7">
+    <div class="inner" id="outro-o1-in">
+      <div class="kicker">the promise</div>
+      <div class="title">Readable where it lives</div>
+      <div class="sub">No new app · no pasting · no harvesting</div>
+    </div>
+  </div>
+  <div id="outro-o2" class="clip slide" data-start="8" data-duration="8">
+    <div class="inner" id="outro-o2-in">
+      <div class="kicker">hybrid ai · firebase ai logic</div>
+      <div class="title"><span class="hl">On-device</span> first</div>
+      <div class="sub">Nano = private · free · offline → cloud when needed</div>
+    </div>
+  </div>
+  <div id="outro-o3" class="clip slide endcard" data-start="16" data-duration="12">
+    <div class="inner" id="outro-o3-in">
+      <img id="outro-mark" src="assets/logo.svg" width="220" height="152" alt="Iris logo" />
+      <div class="title">One click. Readable for everyone.</div>
+      <div class="repo" data-var-text="repoUrl">github.com/you/iris</div>
+      <div class="cta" data-var-text="ctaLine">npm install &amp;&amp; npm run build</div>
+      <div class="stack">Firebase AI Logic · App Check · MIT</div>
+    </div>
+  </div>
+  <audio id="outro-vo" class="clip" data-start="0.8" data-duration="26" data-volume="1" src="assets/vo/vo-07-outro.wav"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#outro-o1-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.3);
+tl.fromTo("#outro-o2-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 8.0);
+tl.fromTo("#outro-o3-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: "power4.out" }, 16.0);
+window.__timelines = window.__timelines || {};
+window.__timelines["outro"] = tl;
+</script>
+</template>

@@ -1,0 +1,29 @@
+<template>
+<style>
+#root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; background: #FAF7EF; }
+.card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.num { font-family: "Space Mono", monospace; font-size: 40px; letter-spacing: 8px; color: #4F46E5; }
+.name { font-family: Outfit, sans-serif; font-weight: 700; font-size: 120px; color: #1E1B4B; margin: 10px 0; }
+.promise { font-size: 44px; color: #3F3D5C; }
+.slate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; }
+.box { width: 1500px; min-height: 640px; border: 6px dashed #4F46E5; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; }
+.tag { font-family: "Space Mono", monospace; font-size: 34px; letter-spacing: 5px; color: #4F46E5; text-transform: uppercase; }
+.inst { font-family: Outfit, sans-serif; font-weight: 700; font-size: 64px; color: #1E1B4B; margin-top: 18px; line-height: 1.2; }
+.note { font-size: 36px; color: #6B6A8A; margin-top: 16px; }
+</style>
+<div id="root" data-composition-id="f1-profiles" data-width="1920" data-height="1080">
+  <div id="f1-card" class="clip card" data-start="0.4" data-duration="2.4">
+    <div class="inner" id="f1-card-in"><div class="num">01 · PROFILES</div><div class="name">Pick what you need</div><div class="promise">Dyslexia · ADHD · Screen reader · Focus</div></div>
+  </div>
+  <div id="f1-slate" class="clip slate" data-start="2.8" data-duration="15.2">
+    <div class="box"><div class="tag">▶ your footage goes here</div><div class="inst">Popup → tick Dyslexia + ADHD + Focus → Fix this page</div><div class="note">VO-01 plays over it · keep 10–15 s · captions on</div></div>
+  </div>
+  <audio id="f1-vo" class="clip" data-start="1" data-duration="16" data-volume="1" src="assets/vo/vo-01-profiles.wav"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#f1-card-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.4);
+window.__timelines = window.__timelines || {};
+window.__timelines["f1-profiles"] = tl;
+</script>
+</template>
